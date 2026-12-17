@@ -95,7 +95,7 @@ class Hotel:
 
     def book_room(
         self, guest_name: str, room_number: int, check_in: date, check_out: date
-    ) -> Booking | None:
+    ) -> Booking:
         """Бронирует номер, если он существует и свободен."""
         available_rooms = self.get_available_rooms(check_in, check_out)
         target_room = next(
@@ -103,34 +103,24 @@ class Hotel:
         )
 
         if not target_room:
-            print(
+            raise ValueError(
                 f"Ошибка: Номер №{room_number} недоступен на выбранные даты или не существует."
             )
-            return None
 
         booking = Booking(guest_name, target_room, check_in, check_out)
         self.bookings.append(booking)
         print(f"Успешно: {booking}")
         return booking
 
-    def cancel_booking(self, booking: Booking) -> None:
+    def cancel_booking(self, booking: Booking) -> Booking:
         """Отменяет существующее бронирование."""
         if booking in self.bookings and not booking.is_cancelled:
             booking.cancel()
-            print(
-                f"Бронирование для {booking.guest_name} (номер №{booking.room.number}) отменено."
-            )
-        else:
-            print("Ошибка: Бронирование не найдено или уже отменено.")
+            return booking
+        raise ValueError("Ошибка: Бронирование не найдено или уже отменено.")
 
-    def show_booked_rooms(self) -> None:
+    def get_active_bookings(self) -> list[Booking]:
         """Выводит все активные бронирования."""
-        active_bookings = [b for b in self.bookings if not b.is_cancelled]
-        if not active_bookings:
-            print("Активных бронирований нет.")
-            return
-
-        print(f"\n--- Забронированные номера в отеле '{self.name}' ---")
-        for b in active_bookings:
-            print(b)
-        print("-" * 50)
+        active_bookings: list[Booking] = [b for b in self.bookings if not b.is_cancelled]
+        return active_bookings
+    
